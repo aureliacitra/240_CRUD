@@ -38,3 +38,22 @@ app.get("/api/biodata", async (req, res) => {
   }
 });
 
+// POST method untuk menambahkan data biodata baru (kolom disesuaikan dengan pgAdmin)
+app.post("/api/biodata", async (req, res) => {
+  try {
+    const { id, nama, nim, kelas } = req.body;
+    const result = await pool.query(
+      "INSERT INTO biodata (id, nama, nim, kelas) VALUES ($1, $2, $3, $4) RETURNING *",
+      [id, nama, nim, kelas]
+    );
+    res.status(201).json({
+      status: "success",
+      message: "Data berhasil ditambahkan",
+      data: result.rows[0],
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ status: "error", message: err.message });
+  }
+});
+
