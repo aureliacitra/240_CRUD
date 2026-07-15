@@ -57,3 +57,23 @@ app.post("/api/biodata", async (req, res) => {
   }
 });
 
+// PUT method untuk memperbarui data biodata berdasarkan ID
+app.put("/api/biodata/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { nama, nim, kelas } = req.body;
+    const result = await pool.query(
+      "UPDATE biodata SET nama = $1, nim = $2, kelas = $3 WHERE id = $4 RETURNING *",
+      [nama, nim, kelas, id]
+    );
+    res.status(200).json({
+      status: "success",
+      message: "Data berhasil diperbarui",
+      data: result.rows[0],
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ status: "error", message: err.message });
+  }
+});
+
